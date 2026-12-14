@@ -13,7 +13,7 @@
   --color-accent-hover: #1d4ed8;
   --radius-s: 6px;
 
-  --container-width: 1400px;
+  --container-width: 600px;
   --container-padding: 20px;
 }
 
@@ -50,4 +50,9 @@ body {
 
 .status--error {
   color: #b3261e;
+}
+
+.status {
+  margin-top: 1rem;
+  font-size: 1.25rem;
 }

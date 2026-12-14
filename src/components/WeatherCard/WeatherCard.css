@@ -28,6 +28,7 @@
 .weather-card__save {
   align-self: flex-start;
   margin-top: 0.5rem;
+  margin-inline: auto;
   padding: 0.4rem 1rem;
   font: inherit;
   color: #ffffff;

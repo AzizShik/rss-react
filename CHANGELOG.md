@@ -79,3 +79,11 @@
 - **Decision & justification:** none new this step.
 - **Concepts explained:** the lazy `useState` initializer runs once; `renderHook` for testing custom hooks without a host component.
 - **TODO:** Feature 7 — Error Boundary (class component) with a test-trigger button; deploy to GitHub Pages; PR with the live link; final log pass.
+
+## 2026-12-14 — Feature 7: Error Boundary design and implementation
+
+- **Did:** Implemented the Error Boundary — the only class component (`getDerivedStateFromError` → fallback, `componentDidCatch` → `console.error` with the error and componentStack). It wraps the content area only, not the whole page; the fallback shows a human-readable message with `role="alert"` and a Try again button that resets `hasError`. Added `ErrorTrigger`, which throws during the render that follows a click. Tests: children pass through untouched, fallback appears and the error is logged when a child throws, recovery works via Try again; `console.error` is mocked in the boundary tests. `pnpm test`: 27 passed.
+- **Options considered:** where the boundary sits (whole app vs content area), what the fallback shows and how the user recovers, what is logged vs surfaced to the user, and how the test button demonstrates it. Reading: `docs/README.md` → React Error Boundary.
+- **Decision & justification (student's words):** the boundary wraps only the content part — when it falls, the page header stays in place and it is clear that one block failed; the fallback shows human text and a Try again button that resets `hasError`; logging happens only in `componentDidCatch` via `console.error` — the only allowed place for side effects, and in production caught errors do not bubble up to `window.onerror`, so the boundary must log itself; the trigger throws during render, not in `onClick`, because Error Boundaries do not catch event-handler errors.
+- **Concepts explained:** boundaries catch render-phase errors, not handler errors; mocking `console.error` to keep test output clean.
+- **TODO:** Deploy to GitHub Pages — set the Vite `base` to the module path first; open the PR into `functional-components` with the live link; final log pass.

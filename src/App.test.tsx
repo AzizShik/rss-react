@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { server } from './test/server';
 
@@ -83,5 +83,30 @@ describe('App: request race', () => {
 
     expect(screen.getByRole('heading', { name: 'Paris' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'London' })).not.toBeInTheDocument();
+  });
+});
+
+describe('App: error boundary', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('catches an error from the trigger and recovers via Try again', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: 'Trigger error' }));
+
+    expect(screen.getByRole('heading', { name: 'Something went wrong' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Weather Dashboard' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(screen.getByRole('textbox', { name: 'City' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Trigger error' })).toBeInTheDocument();
   });
 });

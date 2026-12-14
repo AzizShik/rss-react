@@ -1,4 +1,6 @@
 import { useCallback } from 'react';
+import { ErrorBoundary } from './components/ErrorBoundary/ErrorBoundary';
+import { ErrorTrigger } from './components/ErrorTrigger/ErrorTrigger';
 import { SavedLocations } from './components/SavedLocations/SavedLocations';
 import { WeatherSearch } from './components/WeatherSearch/WeatherSearch';
 import { useLocalStorage } from './hooks/useLocalStorage';
@@ -22,8 +24,11 @@ export function App() {
     <main className="main">
       <div className="container">
         <h1 className="main-title">Weather Dashboard</h1>
-        <WeatherSearch dispatch={dispatch} />
-        <SavedLocations locations={savedLocations} dispatch={dispatch} />
+        <ErrorBoundary>
+          <WeatherSearch dispatch={dispatch} />
+          <SavedLocations locations={savedLocations} dispatch={dispatch} />
+          <ErrorTrigger />
+        </ErrorBoundary>
       </div>
     </main>
   );
