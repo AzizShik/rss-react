@@ -1,3 +1,5 @@
+import { SearchBar } from './components/SearchBar';
+
 /**
  * Placeholder starting point.
  *
@@ -8,13 +10,12 @@
  */
 export function App() {
   return (
-    <main>
-      <h1>Weather Dashboard — start here</h1>
-      <p>
-        Open <code>TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
+    <main className="main">
+      <div className="container">
+        <h1 className="main-title">Weather Dashboard — start here</h1>
+
+        <SearchBar onSearch={(city, units) => console.log('search:', city, units)} />
+      </div>
     </main>
   );
 }

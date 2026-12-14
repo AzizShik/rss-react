@@ -24,6 +24,14 @@
 - **Concepts explained:** The task spec lives in the `tasks` repository and the template copy can lag behind it; a coverage `include` without thresholds still measures everything but stops gating the build.
 - **TODO:** Feature 2 — `SearchBar` (controlled input, metric/imperial selector); then Features 3–7 with tests written alongside each one.
 
+## 2026-12-14 — Feature 2: SearchBar, layout and the testing-strategy decision
+
+- **Did:** Implemented `SearchBar`: controlled city input, `metric`/`imperial` selector, submit button, all with accessible names (`aria-label`). Added layout and styles: `App` with heading + container, `src/index.css` and `src/components/SearchBar.css` (CSS variables, `focus-visible`, BEM). Wrote behavior tests for `SearchBar` (render with options, typing updates the input, submit calls `onSearch` with city + units, empty input does not submit); replaced the placeholder expectation so the `App` smoke test now asserts the real heading. `pnpm test`: 5 passed.
+- **Options considered:** Testing strategy — asserting user-visible behavior vs implementation details; network mocking via Vitest mocks vs MSW. Criteria: what the user can perceive, what the cross-check reads as behavior, and how the real client code runs in tests. Reading: `docs/README.md` → Vitest / React Testing Library links.
+- **Decision & justification:** Behavior = what `userEvent` simulates, because it reproduces the full process of the user interacting with the browser; network mocking = MSW, because it intercepts at the network level so tests run the real client code and verify the HTTP contract.
+- **Concepts explained:** role-based queries and accessible names in RTL; `vi.fn()` as a spy for prop callbacks; awaited `userEvent` calls.
+- **TODO:** Feature 3 — fetch in `App` via `useEffect` with cleanup (loading/error states, console stays clean — the `console.log` stub in `App.tsx:17` must go); set up MSW for the weather API.
+
 ## 2026-12-14 — CSS organization and base styles
 
 - **Did:** Agreed how CSS is organized, then added base styling: `src/index.css` (page-level defaults — font, palette, background; things that belong to no single component) and `src/components/SearchBar.css` (search form styles), each imported where it is used. Verified `tsc`, lint, and oxfmt stay clean.
