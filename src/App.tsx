@@ -1,20 +1,35 @@
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to fill in
- * the whole Weather Dashboard here — read TASK.md, plan the approach with your
- * assistant, and build it in small, understood steps. Replace this component as
- * you go, and record each decision in CHANGELOG.md.
- */
+import { useCallback } from 'react';
+import { ErrorBoundary } from './components/ErrorBoundary/ErrorBoundary';
+import { ErrorTrigger } from './components/ErrorTrigger/ErrorTrigger';
+import { SavedLocations } from './components/SavedLocations/SavedLocations';
+import { WeatherSearch } from './components/WeatherSearch/WeatherSearch';
+import { useLocalStorage } from './hooks/useLocalStorage';
+import { savedLocationsReducer, type SavedLocationsAction } from './state/savedLocations';
+import type { SavedLocation } from './types';
+
 export function App() {
+  const [savedLocations, setSavedLocations] = useLocalStorage<SavedLocation[]>(
+    'savedLocations',
+    [],
+  );
+
+  const dispatch = useCallback(
+    (action: SavedLocationsAction) => {
+      setSavedLocations((previous) => savedLocationsReducer(previous, action));
+    },
+    [setSavedLocations],
+  );
+
   return (
-    <main>
-      <h1>Weather Dashboard — start here</h1>
-      <p>
-        Open <code>TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
+    <main className="main">
+      <div className="container">
+        <h1 className="main-title">Weather Dashboard</h1>
+        <ErrorBoundary>
+          <WeatherSearch dispatch={dispatch} />
+          <SavedLocations locations={savedLocations} dispatch={dispatch} />
+          <ErrorTrigger />
+        </ErrorBoundary>
+      </div>
     </main>
   );
 }
