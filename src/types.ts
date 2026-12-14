@@ -11,3 +11,5 @@ export interface SavedLocation {
   status: Status;
   error?: string;
 }
+
+export type SearchStatus = 'idle' | 'loading' | 'success' | 'error';

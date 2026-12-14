@@ -39,3 +39,19 @@
 - **Decision & justification:** Option B — a CSS file per component, student's words: "в целом будет легче в будущем править" — each component's styles live next to the component that owns them.
 - **Concepts explained:** Page-level defaults have no owning component, so they stay in a small global file; `font: inherit` on form controls so they match page typography (controls don't inherit fonts by default); `focus-visible` outlines so keyboard users can see focus.
 - **TODO:** Add accessible names (`aria-label`) to the search input and units select — RTL output shows `textbox`/`combobox` with `Name: ""`, which will make role-based tests brittle; replace `as Units` in the select handler with a type guard; remove the stray `{' '}` in the SearchBar markup (flex `gap` now handles spacing). The template heading/paragraph in `App` were restored by the student mid-session (uncommitted) — the placeholder paragraph will be replaced as the search/results layout takes shape.
+
+## 2026-12-14 — useEffect cleanup decision for the fetch layer
+
+- **Did:** Decision recorded; implementation follows next.
+- **Options considered:** `AbortController` vs an ignore-stale-response flag vs a combination, for the search fetch and later the per-item refetch. Criteria: behavior on two rapid searches in a row, state updates after unmount, duplicate requests, testability of each approach. Reading: `docs/hooks.md` → Basic Hooks (`useEffect`).
+- **Decision & justification:** `AbortController` — the more modern approach, and it saves resources and traffic: the request is actually cancelled in flight instead of completing and being discarded.
+- **Concepts explained:** canceling a fetch in flight vs ignoring a completed response.
+- **TODO:** Implement Feature 3 — search state in `App`, fetch driven by `useEffect` with AbortController cleanup, loading and human-readable error UI, clean console (remove the `console.log` stub in `App.tsx:17`); MSW for the weather API in tests.
+
+## 2026-12-14 — Component folder structure
+
+- **Did:** Moved `SearchBar` into its own folder (`src/components/SearchBar/`): component, styles and tests now live together, one folder per component.
+- **Options considered:** (A) flat `src/components/`, (B) a folder per component, (C) defer until after cross-check. Criteria: final file count, what the reviewer sees in the PR diff, import churn, minutes spent vs the remaining features.
+- **Decision & justification:** Option B — a folder per component. Justification still owed: bare choice given without the one-line reason asked for.
+- **Concepts explained:** moving files changes relative import paths (`../types` → `../../types`).
+- **TODO:** Feature 3 — search state in `App`, fetch via `useEffect` with AbortController, loading/error UI.

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Units } from '../types';
+import type { Units } from '../../types';
 import './SearchBar.css';
 
 interface SearchBarProps {
