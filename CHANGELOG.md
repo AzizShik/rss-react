@@ -71,3 +71,11 @@
 - **Decision & justification:** none new; prior decisions applied as logged.
 - **Concepts explained:** normalizing the stored temperature to `tempC` and converting for display; a per-item effect keyed on status changes.
 - **TODO:** Feature 5 — `useLocalStorage` persistence; Feature 7 — Error Boundary with a test trigger; UI tests for the saved list; deploy + PR.
+
+## 2026-12-14 — Feature 5: persistence via the useLocalStorage hook
+
+- **Did:** Extracted a reusable `useLocalStorage` hook (`src/hooks/useLocalStorage.ts`): lazy read of the stored value with a corrupted-JSON fallback, an effect that writes on every change, `[value, setValue] as const`. The saved-locations collection in `App` now lives through it (key `savedLocations`), so locations persist across reloads; `App` bridges the reducer to the persisted state with a stable `dispatch` callback. Hook tests via `renderHook`: initial value, reading an existing value, corrupted JSON fallback, write on mount, updates, functional updates; `localStorage.clear()` added between tests in `vitest.setup.ts`. `pnpm test`: 23 passed.
+- **Options considered:** no new decision points this step — custom-hook extraction was agreed in principle earlier (reusability and testability are the triggers).
+- **Decision & justification:** none new this step.
+- **Concepts explained:** the lazy `useState` initializer runs once; `renderHook` for testing custom hooks without a host component.
+- **TODO:** Feature 7 — Error Boundary (class component) with a test-trigger button; deploy to GitHub Pages; PR with the live link; final log pass.

@@ -1,10 +1,22 @@
-import { useReducer } from 'react';
+import { useCallback } from 'react';
 import { SavedLocations } from './components/SavedLocations/SavedLocations';
 import { WeatherSearch } from './components/WeatherSearch/WeatherSearch';
-import { savedLocationsReducer } from './state/savedLocations';
+import { useLocalStorage } from './hooks/useLocalStorage';
+import { savedLocationsReducer, type SavedLocationsAction } from './state/savedLocations';
+import type { SavedLocation } from './types';
 
 export function App() {
-  const [savedLocations, dispatch] = useReducer(savedLocationsReducer, []);
+  const [savedLocations, setSavedLocations] = useLocalStorage<SavedLocation[]>(
+    'savedLocations',
+    [],
+  );
+
+  const dispatch = useCallback(
+    (action: SavedLocationsAction) => {
+      setSavedLocations((previous) => savedLocationsReducer(previous, action));
+    },
+    [setSavedLocations],
+  );
 
   return (
     <main className="main">

@@ -4,5 +4,8 @@ import { afterAll, afterEach, beforeAll } from 'vitest';
 import { server } from './src/test/server';
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-afterEach(() => server.resetHandlers());
+afterEach(() => {
+  server.resetHandlers();
+  localStorage.clear();
+});
 afterAll(() => server.close());
