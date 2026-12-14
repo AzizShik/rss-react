@@ -87,3 +87,11 @@
 - **Decision & justification (student's words):** the boundary wraps only the content part — when it falls, the page header stays in place and it is clear that one block failed; the fallback shows human text and a Try again button that resets `hasError`; logging happens only in `componentDidCatch` via `console.error` — the only allowed place for side effects, and in production caught errors do not bubble up to `window.onerror`, so the boundary must log itself; the trigger throws during render, not in `onClick`, because Error Boundaries do not catch event-handler errors.
 - **Concepts explained:** boundaries catch render-phase errors, not handler errors; mocking `console.error` to keep test output clean.
 - **TODO:** Deploy to GitHub Pages — set the Vite `base` to the module path first; open the PR into `functional-components` with the live link; final log pass.
+
+## 2026-12-14 — Feature 8: coverage push
+
+- **Did:** Added behavior tests through the full save flow (search → save → the list renders the saved item with details → refetch → remove → empty state), `formatTemperature` unit tests, and MSW-driven API error branches (geocoding service failure, forecast without `current_weather`). Coverage after: 96.89% statements, 88% branches, 100% functions, 97.43% lines. Also added a favicon.
+- **Options considered:** none — test ideas came from the coverage gap map (saved-locations components at 0%).
+- **Decision & justification:** none new this step.
+- **Concepts explained:** reading a coverage table as a to-test map.
+- **TODO:** Verify Pages source is GitHub Actions, redeploy; open the PR into `functional-components` with the live link; final log pass.

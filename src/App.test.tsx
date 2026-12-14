@@ -1,14 +1,24 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { server } from './test/server';
+import type { SavedLocation } from './types';
 
 async function searchFor(city: string) {
   const user = userEvent.setup();
   await user.type(screen.getByRole('textbox', { name: 'City' }), city);
   await user.click(screen.getByRole('button', { name: 'Search' }));
+}
+
+async function saveCity(city: string) {
+  const user = userEvent.setup();
+  await user.type(screen.getByRole('textbox', { name: 'City' }), city);
+  await user.click(screen.getByRole('button', { name: 'Search' }));
+  await screen.findByRole('heading', { name: city });
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  return user;
 }
 
 function mockSlowGeocoding() {
@@ -108,5 +118,76 @@ describe('App: error boundary', () => {
 
     expect(screen.getByRole('textbox', { name: 'City' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Trigger error' })).toBeInTheDocument();
+  });
+});
+
+describe('App: saved locations list', () => {
+  it('saves the current result, persists it and restores it after remount', async () => {
+    const { unmount } = render(<App />);
+    await saveCity('London');
+
+    const list = screen.getByRole('list');
+    expect(within(list).getByText('London')).toBeInTheDocument();
+    expect(within(list).getByText('12.7°C · Overcast')).toBeInTheDocument();
+
+    const stored = JSON.parse(localStorage.getItem('savedLocations') ?? '[]') as SavedLocation[];
+    expect(stored).toHaveLength(1);
+    expect(stored[0]).toMatchObject({ name: 'London', units: 'metric', status: 'idle' });
+
+    unmount();
+    render(<App />);
+
+    expect(within(screen.getByRole('list')).getByText('London')).toBeInTheDocument();
+  });
+
+  it('removes a saved location and updates localStorage', async () => {
+    render(<App />);
+    const user = await saveCity('London');
+
+    await user.click(screen.getByRole('button', { name: 'Remove London' }));
+
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    expect(screen.getByText('No saved locations yet.')).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem('savedLocations') ?? 'null')).toEqual([]);
+  });
+});
+
+describe('App: saved locations refetch', () => {
+  it('shows loading while refetching and the fresh result when done', async () => {
+    render(<App />);
+    const user = await saveCity('London');
+
+    server.use(
+      http.get('https://api.open-meteo.com/v1/forecast', async () => {
+        await delay(100);
+        return HttpResponse.json({
+          current_weather: { temperature: 20, windspeed: 5, weathercode: 0 },
+        });
+      }),
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Refetch London' }));
+
+    expect(screen.getByText('Loading…')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Refetch London' })).toBeDisabled();
+
+    expect(await screen.findByText('20°C · Clear sky')).toBeInTheDocument();
+    expect(screen.queryByText('Loading…')).not.toBeInTheDocument();
+  });
+
+  it('shows the error on a failed refetch and keeps the cached weather', async () => {
+    render(<App />);
+    const user = await saveCity('London');
+
+    server.use(
+      http.get('https://geocoding-api.open-meteo.com/v1/search', () =>
+        HttpResponse.json({ results_count: 0 }),
+      ),
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Refetch London' }));
+
+    expect(await screen.findByText('City not found')).toBeInTheDocument();
+    expect(screen.getByText('12.7°C · Overcast')).toBeInTheDocument();
   });
 });
