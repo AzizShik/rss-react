@@ -47,3 +47,7 @@ body {
 .main-title {
   text-align: center;
 }
+
+.status--error {
+  color: #b3261e;
+}

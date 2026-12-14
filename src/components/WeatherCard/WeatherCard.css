@@ -1,0 +1,26 @@
+.weather-card {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+}
+
+.weather-card__city {
+  font-size: 1.5rem;
+}
+
+.weather-card__temp {
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.weather-card__desc,
+.weather-card__wind {
+  font-size: 0.9rem;
+  color: #667085;
+}

@@ -52,6 +52,14 @@
 
 - **Did:** Moved `SearchBar` into its own folder (`src/components/SearchBar/`): component, styles and tests now live together, one folder per component.
 - **Options considered:** (A) flat `src/components/`, (B) a folder per component, (C) defer until after cross-check. Criteria: final file count, what the reviewer sees in the PR diff, import churn, minutes spent vs the remaining features.
-- **Decision & justification:** Option B — a folder per component. Justification still owed: bare choice given without the one-line reason asked for.
+- **Decision & justification:** Option B — a folder per component: so ~12 files are not scattered flat in one `components/` folder, and each component has its own place holding the component, its styles and its test together.
 - **Concepts explained:** moving files changes relative import paths (`../types` → `../../types`).
 - **TODO:** Feature 3 — search state in `App`, fetch via `useEffect` with AbortController, loading/error UI.
+
+## 2026-12-14 — Feature 3: weather fetch, loading and error states
+
+- **Did:** Implemented the search fetch: the request lives in `App` state, the fetch runs in a `useEffect` with an `AbortController` (cleanup aborts both the geocoding and forecast requests), with a loading indicator and a human-readable error in the UI; the `console.log` stub is gone. Added `src/api/openMeteo.ts` (geocoding → forecast, `encodeURIComponent`, `response.ok` checks, "City not found") and `WeatherCard` with weather-code descriptions. Set up MSW (`src/test/server.ts`, `handlers.ts`, wired in `vitest.setup.ts`). Tests: loading→success, city-not-found, and a race test (slow first search, fast second — the stale response is ignored), plus `WeatherCard` unit tests. `pnpm test`: 10 passed.
+- **Options considered:** no new decision points this step — the state tool and the effect-cleanup approach were decided earlier.
+- **Decision & justification:** none new; prior decisions applied as logged.
+- **Concepts explained:** telling `AbortError` apart from real errors in `catch`; request races and why cleanup must abort both requests.
+- **TODO:** Feature 4 — the saved-locations reducer (`add` / `remove` / per-item `refetch` lifecycle), mapping `WeatherResult` into the fixed `SavedLocation` shape (`id`, `tempC`, `code`, `fetchedAt`), a Save button and the `SavedLocations` list.
