@@ -1,0 +1,81 @@
+.saved-locations {
+  margin-top: 2rem;
+}
+
+.saved-locations__title {
+  margin-bottom: 0.75rem;
+  font-size: 1.25rem;
+}
+
+.saved-locations__empty {
+  color: #667085;
+}
+
+.saved-locations__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.saved-locations__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+}
+
+.saved-locations__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.saved-locations__name {
+  font-weight: 600;
+}
+
+.saved-locations__weather,
+.saved-locations__status {
+  font-size: 0.9rem;
+  color: #667085;
+}
+
+.saved-locations__error {
+  font-size: 0.9rem;
+  color: #b3261e;
+}
+
+.saved-locations__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.saved-locations__button {
+  padding: 0.35rem 0.75rem;
+  font: inherit;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+
+.saved-locations__button:hover:not(:disabled) {
+  background-color: var(--color-bg);
+}
+
+.saved-locations__button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.saved-locations__button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

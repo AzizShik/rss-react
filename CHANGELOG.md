@@ -63,3 +63,11 @@
 - **Decision & justification:** none new; prior decisions applied as logged.
 - **Concepts explained:** telling `AbortError` apart from real errors in `catch`; request races and why cleanup must abort both requests.
 - **TODO:** Feature 4 — the saved-locations reducer (`add` / `remove` / per-item `refetch` lifecycle), mapping `WeatherResult` into the fixed `SavedLocation` shape (`id`, `tempC`, `code`, `fetchedAt`), a Save button and the `SavedLocations` list.
+
+## 2026-12-14 — Feature 4 + 6: saved-locations reducer, list and per-item refetch
+
+- **Did:** Implemented the collection with `useReducer` (as decided earlier): a pure reducer (`add` / `remove` / `start` / `success` / `error`) in `src/state/savedLocations.ts` with immutable updates — changed item is a new object, others keep their references. `createAddAction` maps `WeatherResult` into the fixed `SavedLocation` shape and normalizes temperature to `tempC` via `toCelsius` (`utils/temperature.ts`; `formatTemperature` converts back for display). Extracted `WeatherSearch` (search state + fetch effect) out of `App`; `SavedLocationItem` drives the per-item refetch lifecycle through a `useEffect` keyed on status, with `AbortController` and `isAbortError` — the effect-cleanup requirements of Feature 6. Reducer unit tests run without rendering and assert reference identity and non-mutation. `pnpm test`: 17 passed.
+- **Options considered:** no new decision points this step — the reducer and the AbortController approach were decided earlier and applied here.
+- **Decision & justification:** none new; prior decisions applied as logged.
+- **Concepts explained:** normalizing the stored temperature to `tempC` and converting for display; a per-item effect keyed on status changes.
+- **TODO:** Feature 5 — `useLocalStorage` persistence; Feature 7 — Error Boundary with a test trigger; UI tests for the saved list; deploy + PR.
