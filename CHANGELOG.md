@@ -95,3 +95,11 @@
 - **Decision & justification:** none new this step.
 - **Concepts explained:** reading a coverage table as a to-test map.
 - **TODO:** Verify Pages source is GitHub Actions, redeploy; open the PR into `functional-components` with the live link; final log pass.
+
+## 2026-12-14 — Submission: deploy and pull request
+
+- **Did:** Deployed the module to GitHub Pages (workflow run #12, success) — the app is live at https://azizshik.github.io/rss-react/functional-components/. Opened PR #1 from `functional-components_AzizShik` into `functional-components` with the filled checklist and the live link. Final state: 33 tests in 7 files, coverage 96.89% statements / 88% branches / 100% functions / 97.43% lines; CI green; deploy green; the app was verified live.
+- **Options considered:** none — final submission step.
+- **Decision & justification:** none.
+- **Concepts explained:** `actions/configure-pages` requires Pages source set to GitHub Actions before the deploy workflow can run.
+- **TODO:** Task complete and submitted before the deadline. Next: cross-check, then Task 2 (routing) — same discipline: read the branch, decide first, log, then build.
