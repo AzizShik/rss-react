@@ -23,3 +23,11 @@
 - **Decision & justification:** Removed — student's choice (Option A). Justification still owed: the student directed the removal without a one-line reason when asked; the trigger was the updated task spec dropping the coverage requirement.
 - **Concepts explained:** The task spec lives in the `tasks` repository and the template copy can lag behind it; a coverage `include` without thresholds still measures everything but stops gating the build.
 - **TODO:** Feature 2 — `SearchBar` (controlled input, metric/imperial selector); then Features 3–7 with tests written alongside each one.
+
+## 2026-12-14 — CSS organization and base styles
+
+- **Did:** Agreed how CSS is organized, then added base styling: `src/index.css` (page-level defaults — font, palette, background; things that belong to no single component) and `src/components/SearchBar.css` (search form styles), each imported where it is used. Verified `tsc`, lint, and oxfmt stay clean.
+- **Options considered:** (A) one global stylesheet, (B) a CSS file per component, (C) CSS Modules. Criteria: number of files vs one-file convenience; class-name collision risk at this project size (BEM naming keeps it low); where you look when editing a component's styles.
+- **Decision & justification:** Option B — a CSS file per component, student's words: "в целом будет легче в будущем править" — each component's styles live next to the component that owns them.
+- **Concepts explained:** Page-level defaults have no owning component, so they stay in a small global file; `font: inherit` on form controls so they match page typography (controls don't inherit fonts by default); `focus-visible` outlines so keyboard users can see focus.
+- **TODO:** Add accessible names (`aria-label`) to the search input and units select — RTL output shows `textbox`/`combobox` with `Name: ""`, which will make role-based tests brittle; replace `as Units` in the select handler with a type guard; remove the stray `{' '}` in the SearchBar markup (flex `gap` now handles spacing). The template heading/paragraph in `App` were restored by the student mid-session (uncommitted) — the placeholder paragraph will be replaced as the search/results layout takes shape.
