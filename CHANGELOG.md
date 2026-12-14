@@ -15,3 +15,11 @@
 - **Decision & justification:** Merge instead of re-clone — preserves the student's commits and this log; template wins for its own files, the log stays the student's.
 - **Concepts explained:** Unrelated histories in template-created repositories; the coverage fix means every `src/**` file now counts toward the ≥80% statements bar, so tests must be written alongside each feature, not at the end.
 - **TODO:** Feature 2 — `SearchBar` with a controlled input and a metric/imperial selector.
+
+## 2026-12-14 — Coverage thresholds decision
+
+- **Did:** Removed the Vitest coverage thresholds block from `vite.config.ts` (`statements: 80`, `lines: 80`, `branches: 50`, `functions: 50`). The coverage measurement itself stays: `include: ['src/**/*.{js,jsx,ts,tsx}']` still counts every source file, so the CI coverage step no longer fails below a fixed bar but the report remains honest.
+- **Options considered:** (A) remove the thresholds vs (B) keep them and test to ≥80% statements. Criteria: the updated task spec in `rolling-scopes-school/tasks` no longer lists coverage in Feature 8 or among the penalties, while the template's `docs/TASK.md` and `vite.config.ts` still carry the old bar; CI runs `pnpm coverage` on every push; hours remain before the deadline.
+- **Decision & justification:** Removed — student's choice (Option A). Justification still owed: the student directed the removal without a one-line reason when asked; the trigger was the updated task spec dropping the coverage requirement.
+- **Concepts explained:** The task spec lives in the `tasks` repository and the template copy can lag behind it; a coverage `include` without thresholds still measures everything but stops gating the build.
+- **TODO:** Feature 2 — `SearchBar` (controlled input, metric/imperial selector); then Features 3–7 with tests written alongside each one.
