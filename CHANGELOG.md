@@ -23,3 +23,19 @@
 - **Decision & justification:** Declarative mode — student: simpler to set up, and loading can be managed locally inside components.
 - **Concepts explained:** Declarative vs data mode setup and data-loading location; loaders and `useNavigation`/`errorElement` in data mode; manual loading/error handling with hooks in declarative mode.
 - **TODO:** Decide URL schema for pagination/detail/search before building the catalog list; About page still needs final author info / course link.
+
+## 2026-12-20 — URL schema
+
+- **Did:** Chose the URL schema before building the catalog list; no list code written yet.
+- **Options considered:** A — page/search in query (`?page=2&search=rick`), selected detail as a path param; B — page and id in path (`/:page/:id`); C — everything in query, including the selected item. Criteria presented: shareable/bookmarkable links, back/forward behavior, visible state matching the URL, segment collisions, closing detail while preserving page+search, and parsing ergonomics. Reading pointed to: `docs/router.md` → URL values and `useParams`/`useSearchParams` hooks.
+- **Decision & justification:** Variant A — student: C is eliminated because it cannot use `useParams`; B risks collisions and splits logic awkwardly (`page` in `useParams` vs search in query); A separates concerns logically — `useParams` for the selected item's identity, `useSearchParams` for page/search filters.
+- **Concepts explained:** Path params model resource identity, search params model filters/state; catch-all `*` only fires when no route matches, so a root-level `:id` segment can swallow unknown single-segment URLs (static segments like `about` still rank higher).
+- **TODO:** Decide exact detail segment (`/:id` vs `/characters/:id`) before master-detail; then build the list with URL-synced pagination and search.
+
+## 2026-12-20 — Catalog list with URL-synced pagination
+
+- **Did:** Added typed Rick & Morty API client (`src/api/characters.ts`), `CatalogPage` fetching the list from `?page=`/`?search=` via `useSearchParams`, Prev/Next controls that update the URL, loading/error/empty states, and routing+pagination unit tests with mocked `fetch`. Lint, tests, and build green.
+- **Options considered:** URL schema options from the previous entry; pagination implemented by updating search params (preserving other params) rather than component state.
+- **Decision & justification:** URL schema variant A as logged above (student's reasoning quoted there); page is parsed from the query on every render, defaulting to 1 when missing/invalid.
+- **Concepts explained:** `AbortController` cleanup in effects; deriving loading state from a query key instead of synchronous `setState` in an effect (linter `react/set-state-in-effect`); API 404 on no matches mapped to an empty page; visibility of pagination only after data loads.
+- **TODO:** Search control (resets page to 1 in URL); decide detail segment before master-detail; About page still needs final author info / course link.
