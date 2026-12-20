@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useLocation } from 'react-router';
 import { App } from './App';
 
 const sampleResponse = {
@@ -21,6 +21,11 @@ const sampleResponse = {
     },
   ],
 };
+
+function LocationProbe() {
+  const location = useLocation();
+  return <output data-testid="location">{`${location.pathname}${location.search}`}</output>;
+}
 
 function renderAt(path: string) {
   return render(
@@ -63,6 +68,18 @@ describe('App routing', () => {
     fireEvent.click(screen.getByRole('button', { name: /next/iu }));
 
     expect(await screen.findByText(/page 2 of 2/iu)).toBeInTheDocument();
+  });
+
+  it('normalizes a missing page param to ?page=1 in the URL', async () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+        <LocationProbe />
+      </MemoryRouter>,
+    );
+
+    await screen.findByText('Rick Sanchez');
+    expect(screen.getByTestId('location')).toHaveTextContent('/?page=1');
   });
 
   it('renders the About page at /about', () => {

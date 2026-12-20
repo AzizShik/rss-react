@@ -88,6 +88,20 @@ export function CatalogPage() {
   const search = searchParams.get('search') ?? '';
   const { data, error, loading } = useCharactersPage(page, search);
 
+  // The page must always be visible in the URL, even when it is 1.
+  useEffect(() => {
+    if (searchParams.get('page') !== String(page)) {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.set('page', String(page));
+          return next;
+        },
+        { replace: true },
+      );
+    }
+  }, [searchParams, page, setSearchParams]);
+
   function goToPage(nextPage: number) {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);

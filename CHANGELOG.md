@@ -34,7 +34,7 @@
 
 ## 2026-12-20 — Catalog list with URL-synced pagination
 
-- **Did:** Added typed Rick & Morty API client (`src/api/characters.ts`), `CatalogPage` fetching the list from `?page=`/`?search=` via `useSearchParams`, Prev/Next controls that update the URL, loading/error/empty states, and routing+pagination unit tests with mocked `fetch`. Lint, tests, and build green.
+- **Did:** Added typed Rick & Morty API client (`src/api/characters.ts`), `CatalogPage` fetching the list from `?page=`/`?search=` via `useSearchParams`, Prev/Next controls that update the URL, loading/error/empty states, normalization of a missing/invalid `page` to `?page=1` (replace), and routing+pagination unit tests with mocked `fetch`. Lint, tests, and build green.
 - **Options considered:** URL schema options from the previous entry; pagination implemented by updating search params (preserving other params) rather than component state.
 - **Decision & justification:** URL schema variant A as logged above (student's reasoning quoted there); page is parsed from the query on every render, defaulting to 1 when missing/invalid.
 - **Concepts explained:** `AbortController` cleanup in effects; deriving loading state from a query key instead of synchronous `setState` in an effect (linter `react/set-state-in-effect`); API 404 on no matches mapped to an empty page; visibility of pagination only after data loads.
