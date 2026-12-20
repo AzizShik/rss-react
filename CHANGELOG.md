@@ -44,6 +44,6 @@
 
 - **Did:** Chose the exact detail path segment before master-detail; no detail code written yet.
 - **Options considered:** Root-level `/:id` vs namespaced `/characters/:id`. Criteria presented: collisions (a root `:id` swallows unknown single-segment URLs instead of the 404 catch-all), readability of shared links, and room for future top-level routes.
-- **Decision & justification:** Declined by student — chose `/characters/:id` but gave no reason in this message. Justification still owed (one line in student's own words).
+- **Decision & justification:** `/characters/:id` — student: it adds a namespace and makes the route predictable.
 - **Concepts explained:** Static path segments create a namespace that protects the catch-all 404; `useParams` will read the `id` segment in the detail route.
 - **TODO:** Build master-detail (`/characters/:id` rendered via `Outlet`, preserving `?page=`/`?search=` in the URL on open/close); search control still pending.
