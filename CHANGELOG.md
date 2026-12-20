@@ -39,3 +39,11 @@
 - **Decision & justification:** URL schema variant A as logged above (student's reasoning quoted there); page is parsed from the query on every render, defaulting to 1 when missing/invalid.
 - **Concepts explained:** `AbortController` cleanup in effects; deriving loading state from a query key instead of synchronous `setState` in an effect (linter `react/set-state-in-effect`); API 404 on no matches mapped to an empty page; visibility of pagination only after data loads.
 - **TODO:** Search control (resets page to 1 in URL); decide detail segment before master-detail; About page still needs final author info / course link.
+
+## 2026-12-20 — Detail segment in URL
+
+- **Did:** Chose the exact detail path segment before master-detail; no detail code written yet.
+- **Options considered:** Root-level `/:id` vs namespaced `/characters/:id`. Criteria presented: collisions (a root `:id` swallows unknown single-segment URLs instead of the 404 catch-all), readability of shared links, and room for future top-level routes.
+- **Decision & justification:** Declined by student — chose `/characters/:id` but gave no reason in this message. Justification still owed (one line in student's own words).
+- **Concepts explained:** Static path segments create a namespace that protects the catch-all 404; `useParams` will read the `id` segment in the detail route.
+- **TODO:** Build master-detail (`/characters/:id` rendered via `Outlet`, preserving `?page=`/`?search=` in the URL on open/close); search control still pending.
