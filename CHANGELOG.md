@@ -55,3 +55,11 @@
 - **Decision & justification:** Search: debounced update (~300 ms) — student: visible state stays in the URL and request count stays low. Detail structure: nested child of the catalog route — student: the alternative violates the "detail beside the list" requirement and duplicates loading. Item opening: `<Link to={/characters/${id}?current-query}>` — student: React Router docs reserve `Link`/`NavLink` for direct user navigation and `useNavigate` for non-interactive transitions. Invalid id: show "not found" inside the detail panel without redirecting — student: the list stays visible so another item can be picked immediately without losing context.
 - **Concepts explained:** Debounce as a bridge between local input state and URL-as-source-of-truth; parent catalog route cannot be an `index` route once it has children (index routes cannot have children); `<Link>` vs `useNavigate` semantics in React Router docs.
 - **TODO:** Playwright E2E specs (paginate, open/close detail, search, 404); About page final author info / course link; deploy with SPA fallback and PR into `routing`.
+
+## 2026-12-21 — E2E structure (Playwright)
+
+- **Did:** Chose the page-object structure, then implemented `e2e/catalog-page.ts` (role-based locators and scenario actions) and `e2e/catalog.spec.ts` with four journeys — pagination, search with page reset, detail open/close, and 404 with link back — replacing the starter smoke spec. All 4 pass headlessly against the built app (`pnpm build && pnpm preview`); lint clean.
+- **Options considered:** A — inline locators directly in specs; B — page-object helper collecting locators/actions in one class. Journeys fixed by the task: pagination, open/close detail, search, 404.
+- **Decision & justification:** B (page object) — student: inline locators would spread across four specs and any markup change would need edits in several places; a page object collects locators in one class, specs read as scenarios, and fixes land in one place.
+- **Concepts explained:** Page-object pattern for Playwright (role-based locators encapsulated behind scenario-level actions); E2E asserts user-visible behavior and URL against the built app.
+- **TODO:** About page final author info / course link; deploy with SPA fallback; push branch and open PR into `routing` with live link.
