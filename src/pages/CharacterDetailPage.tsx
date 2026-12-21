@@ -60,11 +60,19 @@ export function CharacterDetailPage() {
   const { character, error, loading } = useCharacter(id);
 
   return (
-    <aside aria-label="Character details">
-      <Link to={`/${location.search}`}>Close</Link>
-      {loading && <output>Loading character…</output>}
-      {error && <p role="alert">{error}</p>}
-      {!loading && !error && character === null && <p>Character not found.</p>}
+    <aside aria-label="Character details" className="detail-panel">
+      <Link to={`/${location.search}`} className="detail-close">
+        Close
+      </Link>
+      {loading && <output className="status-message">Loading character…</output>}
+      {error && (
+        <p role="alert" className="status-message error-message">
+          {error}
+        </p>
+      )}
+      {!loading && !error && character === null && (
+        <p className="status-message">Character not found.</p>
+      )}
       {character && (
         <article>
           <h2>{character.name}</h2>

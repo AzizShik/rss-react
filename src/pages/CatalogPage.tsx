@@ -25,8 +25,8 @@ function SearchControl({ value, onSearchChange }: SearchControlProps) {
   }, [draft, value, onSearchChange]);
 
   return (
-    <div>
-      <label htmlFor="character-search">Search characters</label>{' '}
+    <div className="search-control">
+      <label htmlFor="character-search">Search characters</label>
       <input
         id="character-search"
         type="search"
@@ -46,12 +46,12 @@ interface CharacterListProps {
 function CharacterList({ characters, queryString }: CharacterListProps) {
   const search = queryString ? `?${queryString}` : '';
   return (
-    <ul>
+    <ul className="character-grid">
       {characters.map((character) => (
-        <li key={character.id}>
+        <li key={character.id} className="character-card">
           <Link to={{ pathname: `/characters/${character.id}`, search }}>
-            <img src={character.image} alt={character.name} width={80} height={80} />{' '}
-            <span>{character.name}</span>
+            <img src={character.image} alt={character.name} width={80} height={80} />
+            <span className="character-name">{character.name}</span>
           </Link>
         </li>
       ))}
@@ -67,7 +67,7 @@ interface PaginationProps {
 
 function Pagination({ page, pages, onPageChange }: PaginationProps) {
   return (
-    <div>
+    <div className="pagination">
       <button type="button" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
         Previous
       </button>
@@ -159,10 +159,16 @@ function CatalogStatus({
 }: CatalogStatusProps) {
   const pages = data?.info.pages ?? 0;
   return (
-    <div>
-      {loading && <output>Loading characters…</output>}
-      {error && <p role="alert">{error}</p>}
-      {!loading && !error && data && data.results.length === 0 && <p>No characters found.</p>}
+    <div className="catalog-main">
+      {loading && <output className="status-message">Loading characters…</output>}
+      {error && (
+        <p role="alert" className="status-message error-message">
+          {error}
+        </p>
+      )}
+      {!loading && !error && data && data.results.length === 0 && (
+        <p className="status-message">No characters found.</p>
+      )}
       {data && data.results.length > 0 && (
         <CharacterList characters={data.results} queryString={queryString} />
       )}
@@ -211,10 +217,10 @@ export function CatalogPage() {
   useNormalizePageParam(searchParams.get('page'), page, setSearchParams);
 
   return (
-    <section>
+    <section className="catalog">
       <h1>Character Catalog</h1>
       <SearchControl value={search} onSearchChange={handleSearchChange} />
-      <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
+      <div className="catalog-layout">
         <CatalogStatus
           loading={loading}
           error={error}

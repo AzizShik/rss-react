@@ -79,3 +79,11 @@
 - **Decision & justification:** none new this step.
 - **Concepts explained:** `workflow_run` chained deployment (CI success → Pages build with `--base` → publish to `pages-builds`); GitHub Pages custom 404 as SPA fallback.
 - **TODO:** Open the PR from `routing_AzizShik` into `routing` with the live link above; cross-check after submission.
+
+## 2026-12-21 — Basic styling pass
+
+- **Did:** Added plain CSS (`src/index.css`, imported in `main.tsx`): sticky header with active-link styling, responsive character card grid with hover lift, styled search input and pill pagination buttons, sticky detail panel, centered 404, and a mobile breakpoint stacking the detail below the list. Verified visually with Playwright screenshots of the built app (list and detail views); unit tests and 4 E2E journeys still pass.
+- **Options considered:** none — presentation polish after the functional pass; no component library (course rule), plain CSS only.
+- **Decision & justification:** none new this step (styling was not a gated decision point).
+- **Concepts explained:** BEM-like class naming by area (`.app-nav`, `.character-card`, `.detail-panel`); `position: sticky` for header/detail; CSS grid `auto-fill/minmax` for responsive cards without media queries per breakpoint.
+- **TODO:** Open the PR from `routing_AzizShik` into `routing` with the live link; cross-check after submission.
