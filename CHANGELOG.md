@@ -63,3 +63,11 @@
 - **Decision & justification:** B (page object) — student: inline locators would spread across four specs and any markup change would need edits in several places; a page object collects locators in one class, specs read as scenarios, and fixes land in one place.
 - **Concepts explained:** Page-object pattern for Playwright (role-based locators encapsulated behind scenario-level actions); E2E asserts user-visible behavior and URL against the built app.
 - **TODO:** About page final author info / course link; deploy with SPA fallback; push branch and open PR into `routing` with live link.
+
+## 2026-12-21 — Submission push and CI check
+
+- **Did:** Pushed `routing_AzizShik` to origin. CI run #25 (`c0328eb`): `check` job green (harness, lint, format, coverage, build), `e2e` job failed at `pnpm e2e` although the same specs pass locally against the built app. Re-pushing to rerun the pipeline and distinguish a transient failure from a CI-environment one.
+- **Options considered:** none — submission step.
+- **Decision & justification:** none new this step.
+- **Concepts explained:** Deploy chain — push triggers CI, and on CI success the Pages workflow builds with `--base=/rss-react/routing/`, publishes to the `pages-builds` branch (`site/routing/` plus `site/404.html` SPA fallback); live URL is `https://azizshik.github.io/rss-react/routing/`.
+- **TODO:** Verify a green CI run and the live build at the URL above, then open the PR into `routing` with the live link.
