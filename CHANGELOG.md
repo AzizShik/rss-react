@@ -87,3 +87,11 @@
 - **Decision & justification:** none new this step (styling was not a gated decision point).
 - **Concepts explained:** BEM-like class naming by area (`.app-nav`, `.character-card`, `.detail-panel`); `position: sticky` for header/detail; CSS grid `auto-fill/minmax` for responsive cards without media queries per breakpoint.
 - **TODO:** Open the PR from `routing_AzizShik` into `routing` with the live link; cross-check after submission.
+
+## 2026-12-21 — Fix deployed subpath routing (basename)
+
+- **Did:** Student reported the live URL showing the app's 404 page. Cause: the Pages build uses `--base=/rss-react/routing/`, but `BrowserRouter` had no `basename`, so the pathname `/rss-react/routing/` matched only the catch-all `*` route. Fixed with `basename={import.meta.env.BASE_URL}` in `main.tsx` (locally `/`, on Pages the module subpath), added a regression test rendering under `MemoryRouter basename="/rss-react/routing"`, and verified by screenshot both locally (build+preview with `--base=/rss-react/routing/`) and on the live URL after redeploy. Earlier deploy verification only checked HTML/assets, not the rendered route — that gap is what let this through.
+- **Options considered:** none — bug fix.
+- **Decision & justification:** none new this step.
+- **Concepts explained:** Vite `BASE_URL` mirrors the build `--base`; React Router `basename` is stripped before route matching and prepended to generated links.
+- **TODO:** Open the PR from `routing_AzizShik` into `routing` with the live link; cross-check after submission.
