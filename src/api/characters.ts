@@ -45,3 +45,20 @@ export async function fetchCharactersPage(
 
   return (await response.json()) as CharactersResponse;
 }
+
+export async function fetchCharacterById(
+  id: number,
+  signal?: AbortSignal,
+): Promise<Character | null> {
+  const response = await fetch(`https://rickandmortyapi.com/api/character/${id}`, { signal });
+
+  // Unknown ids answer 404 — the detail panel shows "not found" instead of an error.
+  if (response.status === 404) {
+    return null;
+  }
+  if (!response.ok) {
+    throw new Error(`Failed to load character: ${response.status}`);
+  }
+
+  return (await response.json()) as Character;
+}

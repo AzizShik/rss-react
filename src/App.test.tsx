@@ -35,17 +35,29 @@ function renderAt(path: string) {
   );
 }
 
+function jsonResponse(body: unknown, status = 200) {
+  return Promise.resolve(
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { 'Content-Type': 'application/json' },
+    }),
+  );
+}
+
 beforeEach(() => {
   vi.stubGlobal(
     'fetch',
-    vi.fn(() =>
-      Promise.resolve(
-        new Response(JSON.stringify(sampleResponse), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        }),
-      ),
-    ),
+    vi.fn((input: RequestInfo | URL) => {
+      const detailMatch = /\/character\/(\d+)$/u.exec(String(input));
+      if (detailMatch) {
+        const id = Number(detailMatch[1]);
+        const character = sampleResponse.results.find((item) => item.id === id);
+        return character
+          ? jsonResponse(character)
+          : jsonResponse({ error: 'Character not found' }, 404);
+      }
+      return jsonResponse(sampleResponse);
+    }),
   );
 });
 
@@ -94,5 +106,51 @@ describe('App routing', () => {
       'href',
       '/',
     );
+  });
+});
+
+describe('Catalog search and detail', () => {
+  it('debounces search into the URL and resets the page to 1', async () => {
+    render(
+      <MemoryRouter initialEntries={['/?page=2']}>
+        <App />
+        <LocationProbe />
+      </MemoryRouter>,
+    );
+    await screen.findByText('Rick Sanchez');
+
+    fireEvent.change(screen.getByLabelText(/search characters/iu), {
+      target: { value: 'rick' },
+    });
+
+    expect(await screen.findByText('/?page=1&search=rick')).toBeInTheDocument();
+  });
+
+  it('opens a detail beside the list via Link and closes it back to the list URL', async () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+        <LocationProbe />
+      </MemoryRouter>,
+    );
+    await screen.findByText('Rick Sanchez');
+
+    fireEvent.click(screen.getByRole('link', { name: /rick sanchez/iu }));
+
+    expect(await screen.findByRole('heading', { name: 'Rick Sanchez' })).toBeInTheDocument();
+    expect(await screen.findByText('/characters/1?page=1')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /rick sanchez/iu })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('link', { name: /^close$/iu }));
+
+    expect(await screen.findByText('/?page=1')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Rick Sanchez' })).not.toBeInTheDocument();
+  });
+
+  it('shows "not found" inside the detail panel for an unknown id, keeping the list', async () => {
+    renderAt('/characters/999');
+
+    expect(await screen.findByText(/character not found/iu)).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /rick sanchez/iu })).toBeInTheDocument();
   });
 });

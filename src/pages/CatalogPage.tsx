@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, Outlet, useSearchParams } from 'react-router';
 import { fetchCharactersPage, type Character, type CharactersResponse } from '../api/characters.ts';
 
 function parsePage(raw: string | null): number {
@@ -7,19 +7,52 @@ function parsePage(raw: string | null): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
 }
 
-interface LoadState {
-  key: string;
-  data: CharactersResponse | null;
-  error: string | null;
+interface SearchControlProps {
+  value: string;
+  onSearchChange: (value: string) => void;
 }
 
-function CharacterList({ characters }: { characters: Character[] }) {
+function SearchControl({ value, onSearchChange }: SearchControlProps) {
+  const [state, setState] = useState({ syncedFor: value, draft: value });
+  const draft = state.syncedFor === value ? state.draft : value;
+
+  useEffect(() => {
+    if (draft === value) {
+      return;
+    }
+    const timer = setTimeout(() => onSearchChange(draft), 300);
+    return () => clearTimeout(timer);
+  }, [draft, value, onSearchChange]);
+
+  return (
+    <div>
+      <label htmlFor="character-search">Search characters</label>{' '}
+      <input
+        id="character-search"
+        type="search"
+        value={draft}
+        placeholder="Search by name"
+        onChange={(event) => setState({ syncedFor: value, draft: event.target.value })}
+      />
+    </div>
+  );
+}
+
+interface CharacterListProps {
+  characters: Character[];
+  queryString: string;
+}
+
+function CharacterList({ characters, queryString }: CharacterListProps) {
+  const search = queryString ? `?${queryString}` : '';
   return (
     <ul>
       {characters.map((character) => (
         <li key={character.id}>
-          <img src={character.image} alt={character.name} width={80} height={80} />
-          <span>{character.name}</span>
+          <Link to={{ pathname: `/characters/${character.id}`, search }}>
+            <img src={character.image} alt={character.name} width={80} height={80} />{' '}
+            <span>{character.name}</span>
+          </Link>
         </li>
       ))}
     </ul>
@@ -46,6 +79,12 @@ function Pagination({ page, pages, onPageChange }: PaginationProps) {
       </button>
     </div>
   );
+}
+
+interface LoadState {
+  key: string;
+  data: CharactersResponse | null;
+  error: string | null;
 }
 
 function useCharactersPage(page: number, search: string) {
@@ -82,15 +121,13 @@ function useCharactersPage(page: number, search: string) {
   };
 }
 
-export function CatalogPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const page = parsePage(searchParams.get('page'));
-  const search = searchParams.get('search') ?? '';
-  const { data, error, loading } = useCharactersPage(page, search);
-
-  // The page must always be visible in the URL, even when it is 1.
+function useNormalizePageParam(
+  rawPage: string | null,
+  page: number,
+  setSearchParams: ReturnType<typeof useSearchParams>[1],
+) {
   useEffect(() => {
-    if (searchParams.get('page') !== String(page)) {
+    if (rawPage !== String(page)) {
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev);
@@ -100,26 +137,94 @@ export function CatalogPage() {
         { replace: true },
       );
     }
-  }, [searchParams, page, setSearchParams]);
+  }, [rawPage, page, setSearchParams]);
+}
 
-  function goToPage(nextPage: number) {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.set('page', String(nextPage));
-      return next;
-    });
-  }
+interface CatalogStatusProps {
+  loading: boolean;
+  error: string | null;
+  data: CharactersResponse | null;
+  page: number;
+  queryString: string;
+  onPageChange: (page: number) => void;
+}
 
+function CatalogStatus({
+  loading,
+  error,
+  data,
+  page,
+  queryString,
+  onPageChange,
+}: CatalogStatusProps) {
   const pages = data?.info.pages ?? 0;
+  return (
+    <div>
+      {loading && <output>Loading characters…</output>}
+      {error && <p role="alert">{error}</p>}
+      {!loading && !error && data && data.results.length === 0 && <p>No characters found.</p>}
+      {data && data.results.length > 0 && (
+        <CharacterList characters={data.results} queryString={queryString} />
+      )}
+      {pages > 0 && <Pagination page={page} pages={pages} onPageChange={onPageChange} />}
+    </div>
+  );
+}
+
+function useCatalogActions(setSearchParams: ReturnType<typeof useSearchParams>[1]) {
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        if (value.trim()) {
+          next.set('search', value);
+        } else {
+          next.delete('search');
+        }
+        next.set('page', '1');
+        return next;
+      });
+    },
+    [setSearchParams],
+  );
+
+  const goToPage = useCallback(
+    (nextPage: number) => {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        next.set('page', String(nextPage));
+        return next;
+      });
+    },
+    [setSearchParams],
+  );
+
+  return { handleSearchChange, goToPage };
+}
+
+export function CatalogPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const page = parsePage(searchParams.get('page'));
+  const search = searchParams.get('search') ?? '';
+  const { data, error, loading } = useCharactersPage(page, search);
+  const { handleSearchChange, goToPage } = useCatalogActions(setSearchParams);
+  useNormalizePageParam(searchParams.get('page'), page, setSearchParams);
 
   return (
     <section>
       <h1>Character Catalog</h1>
-      {loading && <output>Loading characters…</output>}
-      {error && <p role="alert">{error}</p>}
-      {!loading && !error && data && data.results.length === 0 && <p>No characters found.</p>}
-      {data && data.results.length > 0 && <CharacterList characters={data.results} />}
-      {pages > 0 && <Pagination page={page} pages={pages} onPageChange={goToPage} />}
+      <SearchControl value={search} onSearchChange={handleSearchChange} />
+      <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
+        <CatalogStatus
+          loading={loading}
+          error={error}
+          data={data}
+          page={page}
+          queryString={searchParams.toString()}
+          onPageChange={goToPage}
+        />
+        <Outlet />
+      </div>
     </section>
   );
 }

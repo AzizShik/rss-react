@@ -2,8 +2,8 @@ export function AboutPage() {
   return (
     <section>
       <h1>About</h1>
-      <p>Author: AzizShik</p>
-      <p>Character Catalog built with React, TypeScript and React Router.</p>
+      <a href="https://github.com/AzizShik">Author: AzizShik</a>
+      <a href="https://rs.school/courses/reactjs">RS School React</a>
     </section>
   );
 }
