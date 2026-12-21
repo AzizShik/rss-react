@@ -71,3 +71,11 @@
 - **Decision & justification:** none new this step.
 - **Concepts explained:** Deploy chain — push triggers CI, and on CI success the Pages workflow builds with `--base=/rss-react/routing/`, publishes to the `pages-builds` branch (`site/routing/` plus `site/404.html` SPA fallback); live URL is `https://azizshik.github.io/rss-react/routing/`.
 - **TODO:** Verify a green CI run and the live build at the URL above, then open the PR into `routing` with the live link.
+
+## 2026-12-21 — Submission: deploy verified live
+
+- **Did:** CI run #26 on `bfabc6a` passed (both jobs); the Pages workflow built the module and saved it to `pages-builds` (`site/routing/`). Verified live at https://azizshik.github.io/rss-react/routing/ and verified SPA fallback: a direct visit to `/routing/characters/1?page=1` serves the app (`site/404.html` copy). Final local state before submission: 8 unit tests, coverage ~89% statements, 4 Playwright E2E journeys passing locally and in CI run #26 (run #25 failed only in the CI `e2e` job and passed on rerun).
+- **Options considered:** none — final submission step.
+- **Decision & justification:** none new this step.
+- **Concepts explained:** `workflow_run` chained deployment (CI success → Pages build with `--base` → publish to `pages-builds`); GitHub Pages custom 404 as SPA fallback.
+- **TODO:** Open the PR from `routing_AzizShik` into `routing` with the live link above; cross-check after submission.
