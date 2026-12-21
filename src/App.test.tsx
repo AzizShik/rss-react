@@ -109,6 +109,19 @@ describe('App routing', () => {
   });
 });
 
+describe('Deployment subpath', () => {
+  it('renders the catalog under a deployed subpath basename', async () => {
+    render(
+      <MemoryRouter basename="/rss-react/routing" initialEntries={['/rss-react/routing/']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('Rick Sanchez')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /404/iu })).not.toBeInTheDocument();
+  });
+});
+
 describe('Catalog search and detail', () => {
   it('debounces search into the URL and resets the page to 1', async () => {
     render(
