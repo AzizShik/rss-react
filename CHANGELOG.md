@@ -103,3 +103,11 @@
 - **Decision & justification:** Proceeding per logged decisions; student explained the `console.error` noise in the outside-provider test (React logs the thrown error and its origin as a side effect; `toThrow` catches it).
 - **Concepts explained:** Layout outside `<Routes>` persists across navigation (Feature 4 mechanics); catch-all route redirect; theming via CSS variables keyed off `data-theme`.
 - **TODO:** Commit Step 6a scaffold. Student completes Header (Step 6b: theme toggle button via `useTheme`, cart badge via `selectItemCount`), then product list and cart flyout (Step 6c).
+
+## 2026-12-27 — Step 6b: Header
+
+- **Did:** Student completed `src/components/Header.tsx` — theme toggle button via `useTheme()` (visible label shows the target theme, `aria-label` announces the switch direction), cart badge via `useAppSelector(selectItemCount)` rendered only when the count is positive. Verified: full `pnpm test` → 26 passed; `pnpm build`, `pnpm lint`, `oxfmt --check` clean; no `any`/`ts-ignore`. Note: `src/components/Header.tsx` was not yet tracked by git (missing from the 6a commit `c298c5b`) — to be included in the next commit.
+- **Options considered:** No new choice; follows the logged Context-theme and derived-selectors decisions.
+- **Decision & justification:** Proceeding per logged decisions.
+- **Concepts explained:** Selective subscription through a memoized selector returning a primitive (re-render only when the count value changes); accessible naming of the toggle via `aria-label`.
+- **TODO:** Commit Header (include `src/components/`). Next (Step 6c): product list with fetch dispatch and loading/error states, cart summary flyout with quantity controls, detailed-lines selector.
