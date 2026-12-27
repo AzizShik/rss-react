@@ -55,3 +55,11 @@
 - **Decision & justification:** Proceeding per the logged decisions above; in the student's words, if the API id type ever changes (e.g. to a string UUID), only `Product` changes and TypeScript highlights every dependent place (reducers, selectors, helpers) instead of silently allowing a mismatch.
 - **Concepts explained:** Indexed access types (`Product['id']`) as a single source of truth; product shape mirrors the FakeStore API response.
 - **TODO:** Commit decisions + dependencies + types. Next: cart slice (add/remove/set quantity) with pure unit tests for the reducers.
+
+## 2026-12-27 — Step 2: cart slice
+
+- **Did:** Student implemented `src/store/cartSlice.ts` — `add` (increment existing or push `{ id, quantity: 1 }`), `remove`, `setQuantity` (absolute value; `<= 0` removes the item; unknown id is a no-op; fractional quantities are skipped via a `Number.isInteger` guard) — and pure reducer tests in `src/store/cartSlice.test.ts` (8 tests, including the fractional-quantity guard). Verified: `pnpm exec vitest run src/store/cartSlice.test.ts` → 8 passed; `pnpm build`, `pnpm lint`, `oxfmt --check` clean; no `any`/`ts-ignore`. Step 1 was committed as `cf23c3a`.
+- **Options considered:** No new design choice; behavior follows the logged store-shape and persistence decisions. Reducers use Immer draft mutation via RTK, which is permitted (the penalty is for mutating real state outside reducers).
+- **Decision & justification:** Proceeding per logged decisions; deadline noted by student: 2026-12-29 03:00 — remaining steps are sequenced store → theme → UI → tests/E2E → deploy/PR.
+- **Concepts explained:** Immer draft mutation inside RTK reducers produces a new immutable state (student explained: draft is a Proxy, previous state untouched, structural sharing for unchanged branches); pure reducer testing via `reducer(state, action)`; `toEqual` (deep equality) vs `toBe` (reference equality — stricter for no-op reducers, which return the same state reference).
+- **TODO:** Commit cart slice. Next: store setup (`configureStore`, typed hooks), products slice with fetch, derived selectors (item count, totals), persistence helpers + `preloadedState`/listener — the store layer, then theme Context and UI.
