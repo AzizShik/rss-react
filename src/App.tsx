@@ -1,20 +1,46 @@
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to build the
- * whole Mini-shop here — read docs/TASK.md, plan the approach with your assistant, and
- * build it in small, understood steps. Replace this component as you go, and
- * record each decision in CHANGELOG.md.
- */
-export function App() {
+import { Provider } from 'react-redux';
+import { Navigate, Route, BrowserRouter, Routes } from 'react-router';
+import { Header } from './components/Header';
+import { store } from './store/store';
+import { ThemeProvider } from './theme/ThemeContext';
+
+function HomePage() {
   return (
     <main>
-      <h1>Mini-shop — start here</h1>
-      <p>
-        Open <code>docs/TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>AGENTS.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
+      <h1>Mini-shop</h1>
+      <p>Product list goes here.</p>
     </main>
+  );
+}
+
+function CartPage() {
+  return (
+    <main>
+      <h1>Cart</h1>
+      <p>Cart page goes here.</p>
+    </main>
+  );
+}
+
+export function App() {
+  return (
+    <Provider store={store}>
+      <ThemeProvider>
+        <BrowserRouter>
+          <Header />
+          <div className="app-layout">
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/cart" element={<CartPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+            <aside className="cart-flyout">
+              <h2>Cart</h2>
+              <p>Cart summary goes here.</p>
+            </aside>
+          </div>
+        </BrowserRouter>
+      </ThemeProvider>
+    </Provider>
   );
 }
