@@ -22,6 +22,10 @@ export interface CartState {
   items: CartItem[];
 }
 
+export type RequestStatus = 'idle' | 'loading' | 'succeeded' | 'failed';
+
 export interface ProductsState {
   items: Product[];
+  status: RequestStatus;
+  error: string | null;
 }

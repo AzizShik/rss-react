@@ -63,3 +63,19 @@
 - **Decision & justification:** Proceeding per logged decisions; deadline noted by student: 2026-12-29 03:00 — remaining steps are sequenced store → theme → UI → tests/E2E → deploy/PR.
 - **Concepts explained:** Immer draft mutation inside RTK reducers produces a new immutable state (student explained: draft is a Proxy, previous state untouched, structural sharing for unchanged branches); pure reducer testing via `reducer(state, action)`; `toEqual` (deep equality) vs `toBe` (reference equality — stricter for no-op reducers, which return the same state reference).
 - **TODO:** Commit cart slice. Next: store setup (`configureStore`, typed hooks), products slice with fetch, derived selectors (item count, totals), persistence helpers + `preloadedState`/listener — the store layer, then theme Context and UI.
+
+## 2026-12-27 — Products fetch approach
+
+- **Did:** No code implemented yet; recorded the products-loading approach before writing the products slice.
+- **Options considered:** `createAsyncThunk` (generated pending/fulfilled/rejected lifecycle actions handled in `extraReducers`) vs a manual thunk dispatching plain actions. Criteria pointed to: boilerplate volume, loading/error handling ergonomics, testability under the already-decided `fetch` mock, and ease of replacement by RTK Query in Task 4.
+- **Decision & justification:** `createAsyncThunk` — «Это стандарт в RTK: он сам генерирует pending, fulfilled и rejected, избавляет от лишнего кода и легко подключается в extraReducers в productsSlice».
+- **Concepts explained:** Async thunk lifecycle actions and `extraReducers`; product loading status/error as slice state.
+- **TODO:** Implement products slice (fetch from FakeStore API, `status`/`error` in state) with tests; then store setup with persistence and derived selectors.
+
+## 2026-12-27 — Step 3: products slice
+
+- **Did:** Student implemented `src/store/productsSlice.ts` — `fetchProducts` via `createAsyncThunk<Product[], void>` (GET FakeStore API, throws on non-OK HTTP), `extraReducers` handling pending/fulfilled/rejected into `status`/`error`/`items`; extended `ProductsState` with `RequestStatus` union and `error: string | null`; integration tests with real store + mocked `fetch` (`new Response(...)` fixtures, no `any`) in `src/store/productsSlice.test.ts` (success, HTTP 500, network rejection). Verified: both slice test files → 11 passed; `pnpm build`, `pnpm lint`, `oxfmt --check` clean. Cart slice was committed as `bad1b1c` and pushed.
+- **Options considered:** No new choice; follows the logged `createAsyncThunk` decision.
+- **Decision & justification:** Proceeding per logged decisions.
+- **Concepts explained:** Async thunk lifecycle in `extraReducers`; testing a thunk through a real store with mocked `fetch`; `status`/`error` as fetched-data state; a plain `throw` lands in `action.error` with empty `action.payload`, whereas returning `rejectWithValue(...)` from the thunk API is what populates `action.payload` (student explained).
+- **TODO:** Commit products slice. Next (Step 4): store factory + typed hooks, persistence helpers (`preloadedState`, subscribe/listener writes, validation), and derived selectors (item count, totals) with tests.
