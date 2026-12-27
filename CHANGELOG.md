@@ -79,3 +79,19 @@
 - **Decision & justification:** Proceeding per logged decisions.
 - **Concepts explained:** Async thunk lifecycle in `extraReducers`; testing a thunk through a real store with mocked `fetch`; `status`/`error` as fetched-data state; a plain `throw` lands in `action.error` with empty `action.payload`, whereas returning `rejectWithValue(...)` from the thunk API is what populates `action.payload` (student explained).
 - **TODO:** Commit products slice. Next (Step 4): store factory + typed hooks, persistence helpers (`preloadedState`, subscribe/listener writes, validation), and derived selectors (item count, totals) with tests.
+
+## 2026-12-27 — Step 4: store, persistence, selectors, hooks
+
+- **Did:** Student implemented `src/store/persistence.ts` (`loadCart` with `unknown` + type guards, invalid entries filtered, corrupt/missing data → empty cart; `saveCart` writes only `{ id, quantity }`), `src/store/store.ts` (`createStore` factory with `preloadedState` from `loadCart()`, `store.subscribe` writes only when the cart slice reference changes; `RootState`/`AppDispatch`/`AppStore` types; singleton `store`), `src/store/hooks.ts` (typed `useAppDispatch`/`useAppSelector` via `withTypes`), and `src/store/selectors.ts` (`selectCartItems`, `selectProducts`, memoized `selectItemCount`/`selectTotalPrice` joining cart with products, unknown ids contribute 0). Tests: persistence (missing/corrupt/wrong-shape/invalid-items/roundtrip), selectors (empty, known, unknown-id), store integration (add persists only `{id,quantity}`, preloaded cart restored). Verified: full `pnpm test` → 22 passed; `pnpm build`, `pnpm lint`, `oxfmt --check` clean; no `any`/`ts-ignore`. Products slice was committed as `9c32f40`.
+- **Options considered:** No new choice; follows logged persistence (variant 2: sync read into `preloadedState`, writes at store setup) and derived-selectors decisions.
+- **Decision & justification:** Proceeding per logged decisions.
+- **Concepts explained:** Defensive parsing of untrusted `localStorage` data via `unknown` + type guards; reference comparison in `store.subscribe` to write only on cart changes; memoized selectors with `createSelector`; store factory for fresh-store tests.
+- **TODO:** Commit Step 4 (store test now proves a products-only dispatch — `fetchProducts.fulfilled` — does not write to `localStorage`, 23 tests pass). Next (Step 5): theme via Context (provider, toggle, `data-theme` effect) and wiring the store into the app.
+
+## 2026-12-27 — Step 5: theme Context (routine scaffold)
+
+- **Did:** At the student's request, the assistant wrote the routine scaffold `src/theme/ThemeContext.tsx` (provider with `'light' | 'dark'` state, stable `toggleTheme` via `useCallback`, `data-theme` effect on `<html>`, memoized context value via `useMemo`, `useTheme` hook throwing outside the provider) and formatted/lint-checked it. Student to write the context tests next.
+- **Options considered:** Role split clarified with the student: decisions are discussed and logged separately; the assistant may do small routine scaffolding tied to a logged decision, while the student writes core logic/tests and must be able to explain every line.
+- **Decision & justification:** Theme in Context per the logged Context-vs-store decision; student explicitly asked the assistant to help with routine tasks while decisions remain theirs to discuss and record.
+- **Concepts explained:** Memoized context value (consumers re-render only when the theme actually changes, not on every provider render); the `data-theme` attribute effect as the single permitted direct-DOM touchpoint; fail-fast hook outside a provider.
+- **TODO:** Student writes `ThemeContext.test.tsx` (initial theme, toggle updates value + `data-theme`, cleanup), answers the explain-back question. Then commit Steps 4–5 and move to UI (Step 6).
