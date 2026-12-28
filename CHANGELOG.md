@@ -111,3 +111,11 @@
 - **Decision & justification:** Proceeding per logged decisions.
 - **Concepts explained:** Selective subscription through a memoized selector returning a primitive (re-render only when the count value changes); accessible naming of the toggle via `aria-label`.
 - **TODO:** Commit Header (include `src/components/`). Next (Step 6c): product list with fetch dispatch and loading/error states, cart summary flyout with quantity controls, detailed-lines selector.
+
+## 2026-12-28 — Step 6c-1: product list
+
+- **Did:** Student implemented `src/pages/HomePage.tsx` (extracted from `App.tsx`, keeps the `<h1>Mini-shop</h1>` smoke-test heading), `src/components/ProductList.tsx` (reads products/status/error from the store, dispatches `fetchProducts()` only when `status === 'idle'`, renders loading / error with `role="alert"` / empty / grid states), and `src/components/ProductCard.tsx` (image, title, category, formatted price, rating, Add-to-cart button dispatching `add(product.id)` with a product-specific `aria-label`). Also restyled Header markup/classes and expanded theme CSS variables in `src/index.css`. Verified: full `pnpm test` → 26 passed; `pnpm build`, `pnpm lint`, `pnpm format` clean; no `any`/`ts-ignore`.
+- **Options considered:** No new choice; follows the logged async-thunk and store-shape decisions.
+- **Decision & justification:** Proceeding per logged decisions; deadline 2026-12-29 03:00, remaining work sequenced: cart flyout → component tests/coverage → E2E → README rationale → deploy/PR.
+- **Concepts explained:** Fetch-on-mount guarded by `status === 'idle'`; rendering fetched-data lifecycle states (loading/error/empty/success) from the store.
+- **TODO:** Commit product list. Next (Step 6c-2): cart summary flyout + `/cart` page with quantity controls and totals, detailed-lines selector.

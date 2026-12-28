@@ -9,20 +9,25 @@ export function Header() {
 
   return (
     <header className="app-header">
-      <span>Mini-shop</span>
-      <nav>
-        <NavLink to="/">Products</NavLink>
-        <NavLink to="/cart">
-          Cart {itemCount > 0 && <span className="cart-badge">{itemCount}</span>}
-        </NavLink>
-      </nav>
-      <button
-        type="button"
-        onClick={toggleTheme}
-        aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
-      >
-        {theme === 'light' ? 'Dark' : 'Light'}
-      </button>
+      <div className="app-header__inner">
+        <span className="app-header__logo">Mini-shop</span>
+        <nav className="app-header__nav">
+          <NavLink className="app-header__link" to="/">
+            Products
+          </NavLink>
+          <NavLink className="app-header__link" to="/cart">
+            Cart {itemCount > 0 && <span className="app-header__badge">{itemCount}</span>}
+          </NavLink>
+        </nav>
+        <button
+          className="app-header__theme-toggle"
+          type="button"
+          onClick={toggleTheme}
+          aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+        >
+          {theme === 'light' ? 'Dark' : 'Light'}
+        </button>
+      </div>
     </header>
   );
 }

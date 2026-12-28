@@ -1,17 +1,9 @@
 import { Provider } from 'react-redux';
 import { Navigate, Route, BrowserRouter, Routes } from 'react-router';
 import { Header } from './components/Header';
+import { HomePage } from './pages/HomePage';
 import { store } from './store/store';
 import { ThemeProvider } from './theme/ThemeContext';
-
-function HomePage() {
-  return (
-    <main>
-      <h1>Mini-shop</h1>
-      <p>Product list goes here.</p>
-    </main>
-  );
-}
 
 function CartPage() {
   return (
@@ -35,8 +27,8 @@ export function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             <aside className="cart-flyout">
-              <h2>Cart</h2>
-              <p>Cart summary goes here.</p>
+              <h2 className="cart-flyout__title">Cart</h2>
+              <p className="cart-flyout__text">Cart summary goes here.</p>
             </aside>
           </div>
         </BrowserRouter>
