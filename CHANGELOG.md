@@ -119,3 +119,11 @@
 - **Decision & justification:** Proceeding per logged decisions; deadline 2026-12-29 03:00, remaining work sequenced: cart flyout → component tests/coverage → E2E → README rationale → deploy/PR.
 - **Concepts explained:** Fetch-on-mount guarded by `status === 'idle'`; rendering fetched-data lifecycle states (loading/error/empty/success) from the store.
 - **TODO:** Commit product list. Next (Step 6c-2): cart summary flyout + `/cart` page with quantity controls and totals, detailed-lines selector.
+
+## 2026-12-28 — Step 6c-2: cart summary flyout
+
+- **Did:** Student implemented `selectDetailedCartItems` (memoized join of cart items with products, unknown ids skipped), `src/components/CartSummary.tsx` (line items with quantity −/+ controls and Remove, line totals, item count and grand total, empty state), `src/pages/CartPage.tsx`, and reworked `App.tsx` into a `SiteLayout` that hides the flyout `<aside>` on `/cart` via `useLocation` to avoid duplication. During review the student had overwritten `src/store/store.test.ts` with selector tests; restored it from HEAD (`git checkout HEAD -- src/store/store.test.ts`) and moved the detailed-selector test into `selectors.test.ts` (join order preserved, unknown id skipped). Verified: full `pnpm test` → 27 passed; `pnpm build`, `pnpm lint`, `pnpm format` clean; coverage 89.51% statements / 79.68% branches (above the 80/50 thresholds). Product list was committed as `ed6af90`.
+- **Options considered:** No new choice; follows the logged derived-selectors and store-shape decisions.
+- **Decision & justification:** Proceeding per logged decisions.
+- **Concepts explained:** Derived detailed lines as a memoized selector joining two slices; avoiding duplicate cart UI on the cart page by conditioning layout rendering on the route.
+- **TODO:** Commit flyout. Next (Step 7): component tests via a `renderWithProviders` helper (fresh store per test, mocked fetch for the list), then E2E specs (Step 8), README rationale, deploy and PR — all before the 2026-12-29 03:00 deadline.

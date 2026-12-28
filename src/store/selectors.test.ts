@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Product } from '../types';
-import { selectCartItems, selectItemCount, selectTotalPrice } from './selectors';
+import {
+  selectCartItems,
+  selectDetailedCartItems,
+  selectItemCount,
+  selectTotalPrice,
+} from './selectors';
 import type { RootState } from './store';
 
 const sampleProducts: Product[] = [
@@ -51,6 +56,19 @@ describe('cart selectors', () => {
 
     expect(selectItemCount(state)).toBe(5);
     expect(selectTotalPrice(state)).toBe(81);
+  });
+
+  it('joins cart items with known products and skips unknown ids', () => {
+    const state = makeState([
+      { id: 2, quantity: 3 },
+      { id: 999, quantity: 5 },
+      { id: 1, quantity: 2 },
+    ]);
+
+    expect(selectDetailedCartItems(state)).toEqual([
+      { product: sampleProducts[1], quantity: 3 },
+      { product: sampleProducts[0], quantity: 2 },
+    ]);
   });
 
   it('ignores unknown product ids when calculating total price', () => {

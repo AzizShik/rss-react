@@ -9,6 +9,25 @@ export const selectItemCount = createSelector([selectCartItems], (items) =>
   items.reduce((total, item) => total + item.quantity, 0),
 );
 
+export interface DetailedCartItem {
+  product: Product;
+  quantity: number;
+}
+
+export const selectDetailedCartItems = createSelector(
+  [selectCartItems, selectProducts],
+  (cartItems, products): DetailedCartItem[] => {
+    const productById = new Map<Product['id'], Product>(
+      products.map((product) => [product.id, product]),
+    );
+
+    return cartItems.flatMap((item) => {
+      const product = productById.get(item.id);
+      return product ? [{ product, quantity: item.quantity }] : [];
+    });
+  },
+);
+
 export const selectTotalPrice = createSelector(
   [selectCartItems, selectProducts],
   (cartItems, products) => {
