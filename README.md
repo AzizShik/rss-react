@@ -155,3 +155,11 @@ headless, and configured with `--codegen none`.
 > It will **not write your E2E tests** — those are graded work. Playwright's test agents
 > (`npx playwright init-agents`: planner / generator / healer) are not allowed here, and the harness check
 > fails if their files appear.
+
+## Implementation notes (Task 3)
+
+### Context vs store rationale
+
+Тема меняется редко, но нужна почти всему интерфейсу, поэтому она лежит в Context. Когда тема переключается, перерисоваться должны все компоненты, так что перерендер всех потребителей здесь как раз нужен.
+
+Корзина меняется часто, и разным компонентам нужны её разные части: шапке число товаров, flyout строки и суммы. Поэтому корзина лежит в Redux. Подписка через селекторы обновляет только тех, кому нужны изменившиеся данные, а остальной UI не трогает.
