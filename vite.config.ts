@@ -17,7 +17,10 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // GitHub Pages serves this project repo from /rss-react/; local dev,
+  // preview and E2E keep serving from the root via the default mode.
+  base: mode === 'pages' ? '/rss-react/' : '/',
   plugins: [react()],
   test: {
     globals: true,
@@ -40,4 +43,4 @@ export default defineConfig({
       exclude: ['src/main.tsx', 'src/vite-env.d.ts', '**/*.config.*', '**/*.test.{ts,tsx}'],
     },
   },
-});
+}));

@@ -7,6 +7,9 @@ import { HomePage } from './pages/HomePage';
 import { store } from './store/store';
 import { ThemeProvider } from './theme/ThemeContext';
 
+// Matches the Vite `base` (GitHub Pages subpath in `pages` mode, '/' locally).
+const routerBasename = import.meta.env.BASE_URL.replace(/\/+$/u, '') || '/';
+
 function SiteLayout() {
   const { pathname } = useLocation();
   const isCartPage = pathname === '/cart';
@@ -30,7 +33,7 @@ export function App() {
   return (
     <Provider store={store}>
       <ThemeProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={routerBasename}>
           <SiteLayout />
         </BrowserRouter>
       </ThemeProvider>

@@ -143,3 +143,11 @@
 - **Decision & justification:** Proceeding per logged decisions.
 - **Concepts explained:** Network stubbing with `page.route` before navigation; built-app (`preview`) testing matching grading conditions; retrying web assertions instead of sleeps.
 - **TODO:** Commit component tests + E2E specs. Remaining: README rationale (Feature 6), deploy + live link, final checks, push and PR into `state-management` — before the 2026-12-29 03:00 deadline.
+
+## 2026-12-28 — Step 9: GitHub Pages deploy configuration
+
+- **Did:** Student chose GitHub Pages (as in the previous task) over Vercel. Assistant routine configuration: `vite.config.ts` sets `base: '/rss-react/'` only in the new `pages` build mode (default/local/E2E builds keep `/`); `package.json` gains `build:pages` (`vite build --mode pages` + SPA fallback copy); `scripts/copy-spa-fallback.mjs` copies `dist/index.html` to `dist/404.html` so direct visits/refreshes on `/rss-react/cart` boot the app instead of a GitHub 404; `src/App.tsx` passes `basename` derived from `import.meta.env.BASE_URL` to `BrowserRouter`. The student added the Feature 6 rationale text to `README.md` under "Implementation notes (Task 3)" (assistant inserted it verbatim and format-checked). Verified: `pnpm build:pages` emits `/rss-react/assets/...` URLs and `dist/404.html`; default `pnpm build`, `pnpm e2e` (7 passed), `pnpm test` (39 passed), lint/format and `verify:harness` all clean.
+- **Options considered:** GitHub Pages with mode-scoped `base` + `basename` + `404.html` SPA fallback vs Vercel (root domain, automatic SPA fallback) vs permanent `base` (would disturb local preview/E2E paths).
+- **Decision & justification:** GitHub Pages — in the student's words, they deployed the previous task "просто на github" and asked to set `base` here, asking whether an SPA fallback can exist; mode-scoped base keeps local/E2E behavior unchanged while serving correctly from the project subpath.
+- **Concepts explained:** Project Pages subpath vs Vite `base`; `BrowserRouter` `basename` must match `base`; the `404.html` SPA-fallback trick for static hosts without rewrite rules.
+- **TODO:** Commit deploy configuration; deploy `dist` to GitHub Pages by the student's usual method; verify the live `/` and `/cart` URLs; open PR into `state-management` with the live link and Score checklist.
