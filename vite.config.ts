@@ -18,9 +18,9 @@ import react from '@vitejs/plugin-react';
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
-  // GitHub Pages serves this project repo from /rss-react/; local dev,
-  // preview and E2E keep serving from the root via the default mode.
-  base: mode === 'pages' ? '/rss-react/' : '/',
+  // The multi-module Pages site serves each task from /rss-react/<module>/;
+  // local dev, preview and E2E keep serving from the root via the default mode.
+  base: mode === 'pages' ? '/rss-react/state-management/' : '/',
   plugins: [react()],
   test: {
     globals: true,
