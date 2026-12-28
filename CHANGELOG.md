@@ -127,3 +127,19 @@
 - **Decision & justification:** Proceeding per logged decisions.
 - **Concepts explained:** Derived detailed lines as a memoized selector joining two slices; avoiding duplicate cart UI on the cart page by conditioning layout rendering on the route.
 - **TODO:** Commit flyout. Next (Step 7): component tests via a `renderWithProviders` helper (fresh store per test, mocked fetch for the list), then E2E specs (Step 8), README rationale, deploy and PR — all before the 2026-12-29 03:00 deadline.
+
+## 2026-12-28 — Step 7: component tests
+
+- **Did:** Assistant scaffolded `src/test/renderWithProviders.tsx` (fresh store per test with optional preloaded cart/products dispatched before render, `ThemeProvider`, `MemoryRouter` with `initialPath`). Student wrote component tests: `Header.test.tsx` (badge count for preloaded cart, no badge when empty, theme toggle text + `data-theme`), `ProductCard.test.tsx` (renders title/price, Add dispatches into the real store twice), `ProductList.test.tsx` (mocked `fetch` success renders cards, HTTP 500 shows `role="alert"`), `CartSummary.test.tsx` (preloaded rows/total, empty state, increase, decrease-to-zero removal, remove). Verified: full `pnpm test` → 39 passed (11 files); coverage 97.97% statements / 91.54% branches / 98.18% functions — above all thresholds; `pnpm build`, `pnpm lint`, `pnpm format` clean.
+- **Options considered:** No new choice; follows the logged testing decision (real store via `renderWithProviders`, fresh store per test, mocked network, user-visible behavior).
+- **Decision & justification:** Proceeding per logged decisions.
+- **Concepts explained:** Testing components through a real store instead of mocked hooks; async queries (`findBy`) with mocked fetch; scoping assertions with `within`.
+- **TODO:** Commit component tests + helper. Next (Step 8): Playwright E2E specs against the built app with `page.route` stubbing; then README rationale (Feature 6), deploy, and PR into `state-management`.
+
+## 2026-12-28 — Step 8: E2E tests (Playwright)
+
+- **Did:** Student replaced the starter example with `e2e/shop.spec.ts` — 7 headless specs against the built app (`pnpm build && pnpm preview` via the Playwright webServer): stubbed product loading + empty-cart initial state, add to cart (flyout/totals/badge), change quantity incl. decrease-to-zero removal, remove item recalculating the total, cart persistence across navigation to `/cart` and back (`goBack`), cart persistence across reload, and theme toggle (`data-theme` + button accessible name). FakeStore API stubbed per test via `page.route` registered in `beforeEach` with local fixtures; fresh context/`localStorage` per test. Verified by the assistant: `pnpm e2e` → 7 passed; `pnpm test` → 39 passed; lint/format clean.
+- **Options considered:** No new choice; follows the logged E2E decision (inline role-based locators, `page.route` stubbing, clean context per test).
+- **Decision & justification:** Proceeding per logged decisions.
+- **Concepts explained:** Network stubbing with `page.route` before navigation; built-app (`preview`) testing matching grading conditions; retrying web assertions instead of sleeps.
+- **TODO:** Commit component tests + E2E specs. Remaining: README rationale (Feature 6), deploy + live link, final checks, push and PR into `state-management` — before the 2026-12-29 03:00 deadline.
